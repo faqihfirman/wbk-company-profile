@@ -13,14 +13,14 @@ class UserSeeder extends Seeder
         // Production must set SEED_ADMIN_PASSWORD; the default is for local use only.
         $password = env('SEED_ADMIN_PASSWORD', 'password');
 
-        User::firstOrCreate(['email' => 'admin@wirabajakonstruksi.test'], [
+        User::firstOrCreate(['email' => 'superadmin@wbk.com'], [
             'name' => 'Admin',
             'password' => $password,
             'role' => UserRole::Admin,
         ]);
 
         if (app()->isLocal()) {
-            User::firstOrCreate(['email' => 'editor@wirabajakonstruksi.test'], [
+            User::firstOrCreate(['email' => 'writer@wbk.com'], [
                 'name' => 'Editor',
                 'password' => $password,
                 'role' => UserRole::Editor,

@@ -22,7 +22,7 @@ HTML;
 
     public function run(): void
     {
-        $author = User::where('email', 'editor@wirabajakonstruksi.test')->first() ?? User::first();
+        $author = User::where('email', 'writer@wbk.com')->first() ?? User::first();
         $project = Project::published()->first();
 
         foreach ([
