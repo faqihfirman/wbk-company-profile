@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { SharedProps } from '../types';
 import Button from './Button';
@@ -190,21 +190,70 @@ function Footer() {
     );
 }
 
-function WhatsAppButton() {
+function ContactFab() {
     const { site } = usePage<SharedProps>().props;
+    const [open, setOpen] = useState(false);
+    const root = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const closeOnEscape = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+        const closeOnOutside = (e: PointerEvent) => {
+            if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+        };
+        window.addEventListener('keydown', closeOnEscape);
+        window.addEventListener('pointerdown', closeOnOutside);
+        return () => {
+            window.removeEventListener('keydown', closeOnEscape);
+            window.removeEventListener('pointerdown', closeOnOutside);
+        };
+    }, [open]);
+
     const wa = site?.whatsapp ? site.whatsapp.replace(/\D/g, '') : null;
-    if (!wa) return null;
+    const message = encodeURIComponent('Halo PT Wira Baja Konstruksi, saya ingin bertanya tentang jasa konstruksi.');
+    const actions: { label: string; href: string; icon: 'chat'; external: boolean }[] = [];
+    if (wa) actions.push({ label: 'WhatsApp', href: `https://wa.me/${wa}?text=${message}`, icon: 'chat', external: true });
+    if (actions.length === 0) return null;
 
     return (
-        <a
-            href={`https://wa.me/${wa}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Chat WhatsApp"
-            className="wa-pulse fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white shadow-lift transition-colors duration-200 hover:bg-brand-dark lg:bottom-8 lg:right-8"
-        >
-            <Icon name="chat" className="h-6 w-6" />
-        </a>
+        <div ref={root} className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5 lg:bottom-8 lg:right-8 lg:gap-3">
+            <ul id="contact-fab-menu" className="flex flex-col items-end gap-3" inert={!open}>
+                {actions.map((action, i) => {
+                    const content = (
+                        <>
+                            <span className="rounded-full bg-white px-3 py-1.5 text-small lg:px-4 lg:py-2 font-semibold text-ink shadow-lift">{action.label}</span>
+                            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-lift transition-colors duration-200 lg:h-12 lg:w-12 group-hover:bg-brand-dark">
+                                <Icon name={action.icon} className="h-4 w-4 lg:h-5 lg:w-5" />
+                            </span>
+                        </>
+                    );
+                    const className = `group flex items-center gap-3 transition-all duration-200 ${open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`;
+                    const style = { transitionDelay: open ? `${(actions.length - 1 - i) * 40}ms` : '0ms' };
+                    return (
+                        <li key={action.label}>
+                            <a href={action.href} className={className} style={style} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+                                {content}
+                            </a>
+                        </li>
+                    );
+                })}
+            </ul>
+
+            <button
+                type="button"
+                aria-label={open ? 'Tutup menu kontak' : 'Buka menu kontak'}
+                aria-expanded={open}
+                aria-controls="contact-fab-menu"
+                onClick={() => setOpen(!open)}
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-full shadow-lift ring-2 lg:h-14 lg:w-14 ring-brand/15 transition-colors duration-200 ${open ? 'bg-brand text-white' : 'fab-pulse bg-white hover:bg-brand-light'}`}
+            >
+                {open ? (
+                    <Icon name="close" className="h-5 w-5 lg:h-6 lg:w-6" />
+                ) : (
+                    <img src="/images/logo-wbk-k.png" alt="" width="32" height="32" className="h-6 w-6 object-contain lg:h-8 lg:w-8" />
+                )}
+            </button>
+        </div>
     );
 }
 
@@ -219,7 +268,7 @@ export default function Layout({ children }: { children?: ReactNode }) {
                 {children}
             </main>
             <Footer />
-            <WhatsAppButton />
+            <ContactFab />
         </>
     );
 }

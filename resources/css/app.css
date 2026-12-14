@@ -306,15 +306,15 @@
 .mask-line { display: block; overflow: hidden; padding-bottom: 0.08em; }
 .mask-line > span { display: block; animation: line-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 110ms); }
 
-/* WhatsApp button: a ring swells out of it and fades, every 2.6 seconds. */
+/* Contact FAB: a ring swells out of it and fades, every 2.6 seconds. */
 @keyframes wa-ring {
     from { opacity: 0.35; transform: scale(1); }
     to { opacity: 0; transform: scale(1.7); }
 }
-.wa-pulse { position: fixed; }
-.wa-pulse::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid var(--color-brand); opacity: 0; pointer-events: none; }
+.fab-pulse { position: relative; }
+.fab-pulse::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid var(--color-brand); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-    .wa-pulse::after { animation: wa-ring 2600ms ease-out infinite; }
+    .fab-pulse::after { animation: wa-ring 2600ms ease-out infinite; }
 }
 
 /* Clay workers: each stage has its own movement. */
