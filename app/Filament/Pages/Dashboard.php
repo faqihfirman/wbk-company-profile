@@ -12,4 +12,12 @@ class Dashboard extends BaseDashboard
     protected static ?string $navigationLabel = 'Dashboard';
 
     protected static ?string $title = 'Dashboard';
+
+    /**
+     * @return int|array<string, int>
+     */
+    public function getColumns(): int|array
+    {
+        return ['default' => 1, 'lg' => 3];
+    }
 }
